@@ -44,6 +44,9 @@ button{font:inherit;color:inherit}
 /* 화면 전환 */
 .view{display:none;animation:fade .28s ease}
 .view.on{display:block}
+/* 화면에 들어올 때 떠오르며 나타남 */
+.sr{opacity:0;transform:translateY(18px);transition:opacity .6s cubic-bezier(.2,.7,.2,1),transform .6s cubic-bezier(.2,.7,.2,1)}
+.sr.in{opacity:1;transform:none}
 @keyframes fade{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
 .pad{padding:0 16px}
 .sec{padding:26px 16px 4px}
@@ -567,6 +570,7 @@ function drawPlan(n) {
     }
     li.appendChild(c); ol.appendChild(li);
   });
+  if (typeof RV === 'function') RV();
 }
 document.querySelectorAll('[data-s]').forEach(function (b) {
   b.addEventListener('click', function () {
@@ -575,6 +579,28 @@ document.querySelectorAll('[data-s]').forEach(function (b) {
   });
 });
 drawPlan(1);
+
+/* 스크롤 등장 효과: 홈·커리큘럼·강사 화면만 */
+var RVO = null;
+var RVSEL = '#v-home .sec>.kick,#v-home .sec>h2,#v-home .sec>.lead,#v-home .dv,#v-home .goals li,#v-home .eff>div,#v-curr .sec>.kick,#v-curr .sec>h2,#v-curr .sec>.lead,#v-curr .seg,#v-curr .sum,#v-curr .tl>li,#v-curr .cta,#v-teacher .sec>.kick,#v-teacher .sec>h2,#v-teacher .sec>.lead,#v-teacher .prof,#v-teacher .stats>div,#v-teacher .ckh,#v-teacher .ck>label';
+function RV() {
+  if (!('IntersectionObserver' in window)) return;
+  if (!RVO) RVO = new IntersectionObserver(function (es) {
+    es.forEach(function (e) {
+      if (!e.isIntersecting) return;
+      var t = e.target; RVO.unobserve(t); t.classList.add('in');
+      setTimeout(function () { t.style.transitionDelay = ''; }, 1200);
+    });
+  }, { threshold: 0.08, rootMargin: '0px 0px -6% 0px' });
+  document.querySelectorAll(RVSEL).forEach(function (n) {
+    if (n.getAttribute('data-rv')) return;
+    n.setAttribute('data-rv', '1');
+    var i = Array.prototype.indexOf.call(n.parentNode.children, n);
+    n.style.transitionDelay = Math.min(i, 5) * 70 + 'ms';
+    n.classList.add('sr'); RVO.observe(n);
+  });
+}
+RV();
 
 /* 준비물 체크(이 기기에만 저장) */
 (function () {
