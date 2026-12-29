@@ -31,8 +31,15 @@ button{font:inherit;color:inherit}
 @keyframes ping{70%{box-shadow:0 0 0 7px rgba(52,211,153,0)}100%{box-shadow:0 0 0 0 rgba(52,211,153,0)}}
 .bar .t{font-weight:800;font-size:14.5px;letter-spacing:-.02em}
 .bar .seat{font-size:12px;font-weight:700;color:var(--apricot);background:rgba(255,255,255,.1);padding:3px 9px;border-radius:99px}
-.bar .go{margin-left:auto;background:var(--or);color:#fff;border:0;font-weight:800;font-size:13px;padding:8px 14px;border-radius:10px;cursor:pointer}
-.bar .go:active{background:var(--or-h)}
+.sync{margin-left:auto;display:flex;align-items:center;gap:6px;font-size:12px;font-weight:700;color:#C9D6E3;white-space:nowrap}
+.sync .hg{flex:none;transform-origin:50% 50%}
+.sync.busy{color:var(--apricot)}
+.sync.busy .hg{animation:flip 1.4s cubic-bezier(.6,0,.3,1) infinite}
+.sync.ok{color:#6EE7B7}
+@keyframes flip{0%,55%{transform:rotate(0)}100%{transform:rotate(180deg)}}
+.ld{display:flex;flex-direction:column;align-items:center;gap:10px;padding:26px 12px;margin-bottom:12px;background:var(--card);border:1px dashed #D3CCBE;border-radius:var(--r);color:var(--mute);font-size:14px;font-weight:700}
+.ld svg{color:var(--or);animation:flip 1.4s cubic-bezier(.6,0,.3,1) infinite}
+.ld small{font-weight:500;color:var(--sub);font-size:12.5px}
 
 /* 화면 전환 */
 .view{display:none;animation:fade .28s ease}
@@ -52,7 +59,7 @@ h2{font-size:21px;line-height:1.35;margin:0 0 4px;letter-spacing:-.03em;color:va
 .hero .a2{width:240px;height:240px;right:-120px;top:-70px;border-color:rgba(255,185,151,.18)}
 .hero .a3{width:120px;height:120px;right:-40px;top:-10px;background:radial-gradient(circle,rgba(255,185,151,.22),transparent 70%);border:0}
 .pill{display:inline-flex;align-items:center;gap:6px;font-size:12px;font-weight:700;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.16);padding:5px 11px;border-radius:99px;position:relative}
-.hero h1{font-size:29px;line-height:1.28;margin:14px 0 10px;letter-spacing:-.04em;position:relative}
+.hero h1{font-size:clamp(30px,8.9vw,36px);line-height:1.24;margin:14px 0 12px;letter-spacing:-.045em;position:relative}
 .hero h1 em{font-style:normal;color:var(--apricot)}
 .hero p{margin:0 0 18px;color:#C9D6E3;font-size:15px;position:relative}
 .facts{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:16px;position:relative}
@@ -273,7 +280,7 @@ summary{cursor:pointer;font-size:13.5px;color:var(--info);font-weight:700}
   <span class="dot" aria-hidden="true"></span>
   <span class="t">평택대 AI 특강</span>
   <span class="seat num" id="barSeat">불러오는 중</span>
-  <button class="go" type="button" data-go="apply">신청하기</button>
+  <span class="sync" id="sync" role="status" aria-live="polite"><svg class="hg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 2h12M6 22h12M7 2v4.5a5 5 0 0 0 1.6 3.7L12 12l3.4-1.8A5 5 0 0 0 17 6.5V2M7 22v-4.5a5 5 0 0 1 1.6-3.7L12 12l3.4 1.8A5 5 0 0 1 17 17.5V22"/></svg><span id="syncT">DB 최신화 중…</span></span>
 </header>
 
 <!-- 홈 -->
@@ -296,7 +303,7 @@ summary{cursor:pointer;font-size:13.5px;color:var(--info);font-weight:700}
     <p class="kick">SCHEDULE</p>
     <h2>일정과 남은 자리</h2>
     <p class="lead">같은 내용을 두 번 운영합니다. 해당하는 회차에 신청해 주세요.</p>
-    <div id="roundCards"><div class="sk"></div><div class="sk"></div></div>
+    <div id="roundCards"><div class="ld"><svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 2h12M6 22h12M7 2v4.5a5 5 0 0 0 1.6 3.7L12 12l3.4-1.8A5 5 0 0 0 17 6.5V2M7 22v-4.5a5 5 0 0 1 1.6-3.7L12 12l3.4 1.8A5 5 0 0 1 17 17.5V22"/></svg><span>DB 최신화 중…</span><small>최신 신청 현황을 불러오고 있습니다</small></div></div>
   </div>
 
   <div class="sec">
@@ -438,7 +445,7 @@ summary{cursor:pointer;font-size:13.5px;color:var(--info);font-weight:700}
     <p class="lead">신청 순서대로 자리가 채워집니다.</p>
     <div class="priv"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="4" y="10" width="16" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg>순번과 가린 이름만 공개합니다. 연락처·이메일 등 개인정보는 보이지 않습니다.</div>
     <div class="seg" id="stTabs" role="tablist"></div>
-    <div id="stBody"><div class="sk"></div></div>
+    <div id="stBody"><div class="ld"><svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 2h12M6 22h12M7 2v4.5a5 5 0 0 0 1.6 3.7L12 12l3.4-1.8A5 5 0 0 0 17 6.5V2M7 22v-4.5a5 5 0 0 1 1.6-3.7L12 12l3.4 1.8A5 5 0 0 1 17 17.5V22"/></svg><span>DB 최신화 중…</span><small>최신 신청 현황을 불러오고 있습니다</small></div></div>
     <div class="upd" id="upd"></div>
   </div>
 </section>
@@ -513,8 +520,20 @@ var S = { view: 'home', rounds: [], consent: null, sel: '', st: '', step: 1, bus
 
 function $(id) { return document.getElementById(id); }
 function el(t, c, txt) { var e = document.createElement(t); if (c) e.className = c; if (txt != null) e.textContent = txt; return e; }
+var PEND = 0, SYNC_DONE = null;
+function syncUi(state) {
+  var b = $('sync'); if (!b) return;
+  clearTimeout(SYNC_DONE);
+  if (state === 'busy') { b.className = 'sync busy'; $('syncT').textContent = 'DB 최신화 중…'; }
+  else if (state === 'ok') {
+    var t = new Date(); b.className = 'sync ok'; $('syncT').textContent = '최신 ' + t.getHours() + ':' + ('0' + t.getMinutes()).slice(-2);
+  } else { b.className = 'sync'; $('syncT').textContent = '연결 확인 필요'; }
+}
 function call(name, arg, ok, fail) {
-  var r = google.script.run.withSuccessHandler(ok).withFailureHandler(function () { if (fail) fail(); });
+  var read = name !== 'apiSubmit';
+  if (read) { PEND++; syncUi('busy'); }
+  function end(good) { if (!read) return; PEND = Math.max(0, PEND - 1); if (PEND === 0) syncUi(good ? 'ok' : 'err'); }
+  var r = google.script.run.withSuccessHandler(function (v) { end(true); ok(v); }).withFailureHandler(function (e) { end(false); if (fail) fail(e); });
   if (arg === undefined) r[name](); else r[name](arg);
 }
 
