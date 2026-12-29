@@ -760,12 +760,18 @@ function refresh() {
     if (!S.sel) { var o = d.rounds.filter(function (r) { return r.status === '접수중'; })[0]; if (o) S.sel = o.id; }
     if (!S.st && d.rounds.length) { var oo = d.rounds.filter(function (r) { return r.status === '접수중'; })[0]; S.st = (oo || d.rounds[0]).id; }
     drawRounds(); drawPick(); drawConsent(); drawStTabs();
-    if (S.view === 'live') loadStatus();
+    loadStatus();
+    try { localStorage.setItem('info48', JSON.stringify(d.rounds)); } catch (e) {}
     if (S.step === 4) { var cr = curRound(); $('next').textContent = cr && cr.remaining === 0 ? '대기자로 신청하기' : '신청하기'; }
     document.body.setAttribute('data-ready', '1');
   }, function () { $('roundCards').innerHTML = '<div class="load">일정을 불러오지 못했습니다. 새로고침해 주세요.</div>'; $('barSeat').textContent = '연결 오류'; });
 }
-drawQs(); setStep(1); refresh();
+drawQs(); setStep(1);
+try {   /* 지난번에 본 일정을 먼저 보여 주고(빠른 첫 화면), 곧 최신 값으로 바꾼다 */
+  var old = JSON.parse(localStorage.getItem('info48') || 'null');
+  if (old && old.length) { S.rounds = old; var o0 = old.filter(function (r) { return r.status === '접수중'; })[0]; if (o0) S.sel = o0.id; S.st = (o0 || old[0]).id; drawRounds(); drawPick(); drawStTabs(); }
+} catch (e) {}
+refresh();
 setInterval(function () { if (!document.hidden && !S.busy) refresh(); }, 30000);
 </script>
 </body>
